@@ -1,94 +1,90 @@
-"""Reconstruct selected first revisions with the pinned MediaWiki parser."""
-from hashlib import sha256
-from io import BytesIO
+"""Sample disjoint article windows from the November 2023 Wikimedia dump."""
+import hashlib
 from pathlib import Path
-import sys
-import time
-from zipfile import ZipFile
+from struct import pack
 
-PARSER = (
-    "https://files.pythonhosted.org/packages/79/38/1e058c40d19caa2f0bc5474cf285ad78f6a0e72ef6262a8471534d308091/"
-    "mwparserfromhell-0.7.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"
-)
-PIN = "1c992003d7a053963006c94ce7eeaf509575c02bf132181da8130086c18ad5df"
+from download import verify
 
-
-def install_parser():
-    import requests
-
-    response = requests.get(PARSER, timeout=90)
-    response.raise_for_status()
-    if sha256(response.content).hexdigest() != PIN:
-        raise ValueError("Unexpected MediaWiki parser wheel")
-    directory = Path("/tmp/wiki-parser")
-    with ZipFile(BytesIO(response.content)) as wheel:
-        wheel.extractall(directory)
-    sys.path.insert(0, str(directory))
+COUNTS = {
+    "nl_cal": 64, "de_cal": 64, "nl_train": 608, "de_train": 608, "de_next": 608,
+    "de_reverse_train": 608, "nl_reverse_train": 608, "nl_reverse_next": 608,
+    "nl": 512, "de": 512,
+}
+WIDTH = 257
 
 
-def extract(query, tokenizer):
-    import mwparserfromhell
+def articles(spec):
+    import pyarrow.parquet as pq
 
-    for page in query.get("pages", []):
-        if page.get("ns") != 0:
-            continue
-        for rev in page.get("revisions", []):
-            content = rev.get("slots", {}).get("main", {}).get("content", "")
-            if not content or rev.get("parentid") != 0 or content.lstrip().startswith("#"):
+    path = Path("/data/external") / spec["file"]
+    verify(path, spec["sha256"])
+    # Bound memory and work independently of the size of the full dump.
+    for batch in pq.ParquetFile(path).iter_batches(batch_size=256, columns=["id", "text"]):
+        for row in batch.to_pylist():
+            yield int(row["id"]), row["text"]
+
+
+def sample(manifest, tokenizer, english):
+    """Select the pinned article IDs and offsets. Used only when creating a new release."""
+    from itertools import islice
+
+    # Store exact spans, independent of Python's randomized hash and machine word size.
+    def keys(row):
+        raw = pack("<257I", *row)
+        return {raw[i:i + 128] for i in range(0, len(raw) - 127, 4)}
+
+    seen = set()
+    for rows in english.values():
+        for row in rows.tolist():
+            seen.update(keys(row))
+    selected = {}
+    specials = set(manifest["special"])
+    for lang in ("nl", "de"):
+        slots = iter(name for name, count in COUNTS.items() if name.split("_")[0] == lang
+                     for _ in range(count))
+        name = next(slots)
+        candidates = [(hashlib.sha256(f"{lang}:{doc}".encode()).digest(), doc, text[:8192])
+                      for doc, text in islice(articles(manifest["dump"][lang]), 32768)
+                      if len(text) >= 500]
+        for key, doc, text in sorted(candidates):
+            tokens = tokenizer.encode(text, add_special_tokens=False, verbose=False)
+            count = min(4, (len(tokens) - 1) // WIDTH)
+            if count <= 0:
                 continue
-            if not "2026-11-26" <= rev["timestamp"] < "2026-12-23":
-                raise ValueError("Unexpected Wikipedia revision date")
-            parsed = mwparserfromhell.parse(content)
-            for tag in parsed.filter_tags(recursive=False):
-                if str(tag.tag).lower() in {"ref", "references", "table", "gallery"}:
-                    parsed.remove(tag)
-            text = parsed.strip_code(normalize=True, collapse=True).strip()
-            if len(text) >= 400:
-                yield rev["revid"], tokenizer.encode(text, add_special_tokens=False, verbose=False)
+            offset = int.from_bytes(key[:4], "big") % count
+            row = tokens[offset * WIDTH:(offset + 1) * WIDTH]
+            if len(set(row)) < 64 or specials.intersection(row):
+                continue
+            parts = keys(row)
+            if not seen.isdisjoint(parts):
+                continue
+            seen.update(parts)
+            selected.setdefault(name, []).append([doc, offset])
+            name = next(slots, None)
+            if name is None:
+                break
+        if name is not None:
+            raise ValueError(f"Too few eligible articles for {lang}")
+    return {key: selected[key] for key in COUNTS}
 
 
-def revisions(language, ids):
-    import requests
-
-    with requests.Session() as session:
-        session.headers["User-Agent"] = (
-            "ContinualLearningAcademicPilot/0.1 (https://github.com/mlap1n/continual-learning)"
-        )
-        for start in range(0, len(ids), 50):
-            params = dict(action="query", format="json", formatversion=2, maxlag=5, prop="revisions",
-                          revids="|".join(map(str, ids[start:start + 50])),
-                          rvprop="ids|timestamp|content", rvslots="main")
-            for attempt in range(6):
-                time.sleep(1 + attempt * 5)
-                try:
-                    response = session.get(f"https://{language}.wikipedia.org/w/api.php",
-                                           params=params, timeout=60)
-                    response.raise_for_status()
-                    payload = response.json()
-                    if "query" in payload and "continue" not in payload:
-                        yield payload["query"]
-                        break
-                except requests.RequestException:
-                    if attempt == 5:
-                        raise
-            else:
-                raise RuntimeError(f"Incomplete Wikipedia response for {language} at {start}")
-
-
-def build(splits, tokenizer):
+def build(manifest, tokenizer):
     import torch
 
-    install_parser()
     windows = {}
-    for language in ("nl", "de"):
-        selected = {k: v for k, v in splits.items() if k.split("_")[0] == language}
-        ids = sorted({i for pairs in selected.values() for i, _ in pairs})
-        docs = {}
-        for query in revisions(language, ids):
-            docs.update(extract(query, tokenizer))
-        missing = set(ids) - docs.keys()
-        if missing:
-            raise ValueError(f"{language}: unavailable Wikipedia revisions {sorted(missing)}")
-        for key, pairs in selected.items():
-            windows[key] = torch.tensor([docs[i][257*j:257*(j+1)] for i, j in pairs])
+    for lang in ("nl", "de"):
+        splits = {key: manifest["windows"][key] for key in COUNTS if key.split("_")[0] == lang}
+        ids = {i for pairs in splits.values() for i, _ in pairs}
+        if len(ids) != sum(COUNTS[key] for key in splits):
+            raise ValueError(f"Expected distinct articles for {lang}")
+        tokens = {}
+        for doc, text in articles(manifest["dump"][lang]):
+            if doc in ids:
+                tokens[doc] = tokenizer.encode(text[:8192], add_special_tokens=False, verbose=False)
+                if len(tokens) == len(ids):
+                    break
+        if len(tokens) != len(ids):
+            raise ValueError(f"Missing articles in {lang} dump")
+        for key, pairs in splits.items():
+            windows[key] = torch.tensor([tokens[i][WIDTH*j:WIDTH*(j+1)] for i, j in pairs])
     return windows

@@ -11,9 +11,33 @@ from dreams import distill, draw, per_dream, schedule, teacher_targets
 from evaluate import DIRECTIONS, divergence, load_results, summarize
 from experts import SelectiveProjection, select
 from train import lessons, restore, save_checkpoint, text_order
+from download import verify
+from prepare import window_digest
 
 
 class TestGranite(unittest.TestCase):
+    def test_source_corruption(self):
+        import hashlib
+        with TemporaryDirectory() as directory:
+            p = Path(directory) / "source"
+            p.write_bytes(b"valid")
+            digest = hashlib.sha256(b"valid").hexdigest()
+            verify(p, digest)
+            p.write_bytes(b"changed")
+            with self.assertRaises(ValueError):
+                verify(p, digest)
+
+    def test_digest_checks_window_order_and_layout(self):
+        ids = torch.arange(514).reshape(2, 257)
+        splits = {"nl": [[1, 0], [2, 0]]}
+        original = window_digest({"nl": ids}, splits)
+        self.assertNotEqual(original, window_digest({"nl": ids.flip(0)}, splits))
+        for bad in (ids.int(), ids[:, :-1], ids[:1]):
+            with self.assertRaises(ValueError):
+                window_digest({"nl": bad}, splits)
+        with self.assertRaises(ValueError):
+            window_digest({"de": ids}, splits)
+
     def test_select_shared(self):
         nl = torch.tensor([[0.7, 0.3, 0.0], [0.7, 0.2, 0.1]])
         de = torch.tensor([[0.1, 0.3, 0.6], [0.8, 0.2, 0.0]])

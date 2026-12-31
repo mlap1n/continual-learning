@@ -14,7 +14,7 @@ from evaluate import DIRECTIONS, evaluate, print_results
 from experts import calibrate, install
 from prepare import MANIFEST, WEIGHTS, check_model, load_windows
 
-MASK = dict(enumerate((11, 28, 7, 10, 12, 8, 4, 21, 8, 18, 5, 30), start=12))
+MASK = dict(enumerate(MANIFEST["experts"], start=12))
 LR = 1e-5
 
 
@@ -104,7 +104,7 @@ def restore(path, identity, params, optimizer):
 def run_trial(folder, model, data, allowed, params, direction, seed, smoke):
     # All random operations have their own seed. Loading a checkpoint does not change later draws.
     folder.mkdir(exist_ok=True, parents=True)
-    files = ("train.py", "experts.py", "dreams.py", "evaluate.py", "prepare.py", "windows.json")
+    files = ("train.py", "experts.py", "dreams.py", "evaluate.py", "prepare.py", "wikipedia.py", "download.py", "windows.json")
     code = hashlib.sha256(b"".join(Path(__file__).with_name(f).read_bytes() for f in files))
     config = dict(direction=direction, seed=seed, smoke=smoke, code=code.hexdigest(),
                   model=MANIFEST["revision"], windows=MANIFEST["sha256"], mask=MASK)
@@ -175,6 +175,7 @@ def main():
     parser.add_argument("--direction", choices=DIRECTIONS)
     parser.add_argument("--seed", type=int, choices=range(3))
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--calibrate-only", action="store_true")
     args = parser.parse_args()
     torch.manual_seed(0)
     torch.use_deterministic_algorithms(True)
@@ -186,8 +187,11 @@ def main():
     ).eval()
     model.requires_grad_(False)
     mask = calibrate(model, data)
+    print("Selected experts", list(mask.values()))
+    if args.calibrate_only:
+        return
     if mask != MASK:
-        raise ValueError(f"Calibration differs from the published expert selection: {mask}")
+        raise ValueError(f"Calibration differs from the pinned dump selection: {mask}")
     params = [p for pair in install(model, mask) for p in pair]
     if sum(p.numel() for p in model.parameters() if p.requires_grad) != 18_874_368:
         raise RuntimeError("Wrong number of trainable weights")
@@ -204,6 +208,8 @@ def main():
             trial = root / f"{direction}-{seed}"
             results.append(run_trial(trial, model, data, allowed, params, direction, seed, args.smoke))
     print_results(results)
+    if args.smoke:
+        print("Smoke checks passed for", len(results), "pair(s)")
 
 
 if __name__ == "__main__":

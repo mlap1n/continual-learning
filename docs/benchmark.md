@@ -69,6 +69,12 @@ python3 -m swift_training.run30 score --format xl-six \
 
 Verify the six-adapter GPT-2-Medium run reached day 73 before scoring `last.pt`. The output includes per-window scores and domain means. To check the pipeline on one window per set, pass `--smoke`. Use `--cpu` for testing without a GPU.
 
+### Reading the results
+
+Use `sets.<name>.nll` in each `scores.json`. Read `full_nll` for full weights, `single_full_nll` for the rank-20 adapter, `centroid_full_nll` for the rank-4 pool and `top2_full_nll` for adaptive pools. For an adapter comparison append the metric to the filename, for example `runs/score-medium-half/scores.json#top2_full_nll`. The two comparison columns refer to the second and third arguments. Use them for a no-dream control and a dream treatment respectively.
+
+The smoke benchmark uses one window per set and cannot reproduce the published means. `compare.py` rejects it. For the full benchmark, the final three table rows are the means in the README. Changes in that table are relative to the pretrained model. The extra gain lines in the CLI compare the two improvements over baseline and report an undefined ratio when the no-dream gain is zero or negative.
+
 ### Metric definitions
 
 - Full NLL scores all 256 next-token targets in nats per token. For automatic routing the first 15 predictions use the frozen base. The router selects experts after observing the first 16 tokens.

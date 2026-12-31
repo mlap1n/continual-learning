@@ -6,7 +6,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SPLITS = json.loads((ROOT / "experiments/granite/windows.json").read_text())["windows"]
+MANIFEST = json.loads((ROOT / "experiments/granite/windows.json").read_text())
+SPLITS = MANIFEST["windows"]
 
 
 class GraniteInputTests(unittest.TestCase):
@@ -27,7 +28,21 @@ class GraniteInputTests(unittest.TestCase):
                 self.assertEqual(seen.setdefault((source, doc), name), name)
 
     def test_public_sources(self):
+        self.assertEqual(len(MANIFEST["experts"]), 12)
+        self.assertTrue(all(0 <= i < 32 for i in MANIFEST["experts"]))
+        self.assertRegex(MANIFEST["sha256"], r"^[a-f0-9]{64}$")
+        self.assertEqual(set(MANIFEST["dump"]), {"nl", "de"})
+        for language, spec in MANIFEST["dump"].items():
+            self.assertRegex(spec["url"], r"^https://huggingface[.]co/datasets/wikimedia/wikipedia/resolve/[a-f0-9]{40}/20231101[.]" + language + "/train-")
+            self.assertRegex(spec["sha256"], r"^[a-f0-9]{64}$")
+        used = set()
         for name, pairs in SPLITS.items():
             if name not in ("wiki", "c4"):
                 self.assertIn(name.split("_")[0], ("nl", "de"))
-                self.assertTrue(all(isinstance(doc, int) and doc > 0 for doc, _ in pairs))
+                for doc, offset in pairs:
+                    self.assertGreater(doc, 0)
+                    self.assertIn(offset, range(4))
+                    key = (name.split("_")[0], doc)
+                    self.assertNotIn(key, used)
+                    used.add(key)
+        self.assertEqual(len(used), 4800)

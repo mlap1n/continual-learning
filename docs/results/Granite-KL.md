@@ -1,6 +1,8 @@
 # Granite 3.1 1B | KL-prioritized dreams
 
-[Run the experiment](../../experiments/granite/README.md) · [Project results](../../README.md#results) · [public input reconstruction](../../experiments/granite/README.md)
+[Run the experiment](../../experiments/granite/README.md) · [Project results](../../README.md#results) · [Current data protocol](../../experiments/granite/README.md#data)
+
+> **Historical measurements.** These runs used first revisions of Wikipedia articles. The public workflow now samples a fixed November 2023 dump and recalibrates the expert mask. Its scores must be reported separately.
 
 Across six paired runs, mean first-language KL on day 3 was **0.01900** with uniform replay and **0.01702** with KL-prioritized replay (−10.4%). First-language cross-entropy (CE) was 0.00035 nats per token higher with KL prioritization. The decrease in second-language CE was 1.3% smaller. All six pairs showed the same direction of change for each metric.
 
