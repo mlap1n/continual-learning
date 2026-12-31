@@ -1,0 +1,36 @@
+__pycache__/
+*.py[cod]
+.cache/
+runs/
+data/
+models/
+*.safetensors
+*.arrow
+*.pt
+*.env
+
+# Local credentials, virtual environments, generated model exports
+.env.*
+!.env.example
+.git-credentials
+.netrc
+.ssh/
+*.pem
+*.key
+.venv/
+wandb/
+*.ckpt
+*.pth
+*.gguf
+*.onnx
+pytorch_model*.bin
+
+# Local experiment artifacts
+checkpoints/
+outputs/
+*.log
+*.parquet
+*.jsonl
+datasets/
+/artifacts/*.zip
+/artifacts/*.npz

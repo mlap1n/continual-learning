@@ -1,0 +1,11 @@
+stages:
+  - test
+
+unit:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - python -B -m unittest discover -s tests -v
+    - python -B -m swift_training list
+    - python -B -m swift_training.run30 train xl-nodream --out /tmp/plan-xl-nodream --plan
+    - python -B -m swift_training.run30 train xl-six --out /tmp/plan-xl-six --plan

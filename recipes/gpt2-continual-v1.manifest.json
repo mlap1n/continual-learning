@@ -1,0 +1,67 @@
+{
+  "packages": {
+    "datasets": "4.8.4",
+    "tokenizers": "0.22.2",
+    "transformers": "4.57.6"
+  },
+  "protocol_id": "gpt2-rebuild-20261127-v1",
+  "protocol_sha256": "e346991b45e7a443ade3ac852aa0b73216ef56e99bd4542c331552be91a719fe",
+  "windows": {
+    "c4": {
+      "rows": 128,
+      "sha256": "0fa041e9866aec6a66170bbbbafd242cf5df4b0145d95761301e51a83a09e464"
+    },
+    "code": {
+      "rows": 9600,
+      "sha256": "8ba553b8fa59717985c2bd057ba3ca2816d7fdf45ad63eb1b57c474f580f8ed8"
+    },
+    "code_val": {
+      "rows": 128,
+      "sha256": "8120182c9c0e76c2362160482426554f6c177c1970920bc47821ad46146cce52"
+    },
+    "dutch": {
+      "rows": 2880,
+      "sha256": "8bf2ced7b387a5e21642c6b2793488792af5148af8384b354ed40781b53f5379"
+    },
+    "dutch_val": {
+      "rows": 128,
+      "sha256": "37a2f8551fc6b4550fe8aecb85f9b26da677902de398a345f0154fd5c4f62c66"
+    },
+    "french": {
+      "rows": 640,
+      "sha256": "d0a066008d912f77bc7f319ac011a18dbb91781fc69f747ab21534302f9e945e"
+    },
+    "french_val": {
+      "rows": 128,
+      "sha256": "a7ab85b6b87d5c90430be33f2b6ca1548437fc3e3d74d533c3779c7ca22da31b"
+    },
+    "general": {
+      "rows": 1024,
+      "sha256": "bee7f28761dadf5c7a65dab70dd89ae75ce06ce1d1d16c7832f7cc8e385b14dd"
+    },
+    "german": {
+      "rows": 6720,
+      "sha256": "cf0a5b8bb5c8254018b879ab648d2b7a49ba65bb435f690f103f2dd71d0c2002"
+    },
+    "german_val": {
+      "rows": 128,
+      "sha256": "26e5467d2539edb5c3b77e86277d2a85a4ae6936b53ce4270ce1a374d99b7cc0"
+    },
+    "pile": {
+      "rows": 128,
+      "sha256": "d7ede683e1596ce6eab080f9cc3da79e9715639c8f2f9761ed33b67adbaa3ed5"
+    },
+    "pubmed": {
+      "rows": 4480,
+      "sha256": "20cb3cb2af874ef31292f2520efc790ef5fcd44f8a1142f7e7cdc78567d8ece2"
+    },
+    "pubmed_val": {
+      "rows": 128,
+      "sha256": "bec1da94bc4d9d23830b8735ad7e8196ed52bfff1efd6e10910c72ebce05885d"
+    },
+    "web": {
+      "rows": 128,
+      "sha256": "14ec2600f01afa6ba125efb2bbbfdee05b38f6dbfd04d4dd000a50af495ebbf5"
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "model": "physical GPU 3",
+  "Adam moments": "physical GPU 0",
+  "frozen synthetic teacher": "physical GPU 1",
+  "phase parity tolerance": 0.0001
+}

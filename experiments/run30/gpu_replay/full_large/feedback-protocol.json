@@ -1,0 +1,80 @@
+{
+  "model": "GPT-2 Large",
+  "model_revision": "32b71b12589c2f8d625668d2335a01cac3249519",
+  "model_sha256": "5f47f3e12f91cd33b662ce7e433b6150ad5512b5884a2cee961b50e9c3bbebce",
+  "dataset_sha256": "20e903bceabe9c281cb155253b91712bda9495c9cb872b78fd1f41998b59a4c2",
+  "precision": "FP32",
+  "unique_trainable_parameters": 774030080,
+  "seeds": [
+    0,
+    1
+  ],
+  "orders": [
+    "original",
+    "reordered"
+  ],
+  "global_windows": 9,
+  "updates_per_phase": 8,
+  "phases_per_run": 5,
+  "validation_windows_per_domain": 24,
+  "model_gpu": 3,
+  "optimizer_state_gpu": 0,
+  "unmodified_generator_gpu": 1,
+  "image": "sha256:d60553206a1a3033762c56be59c54a852f15f8f29c502171ceec14ea026d8aad",
+  "study": "generator-feedback-v1",
+  "arms": [
+    "real",
+    "fixed",
+    "rolling"
+  ],
+  "lr": 3e-05,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0,
+  "clip_norm": 1.0,
+  "external": [
+    "dutch",
+    "french",
+    "web",
+    "c4",
+    "pile"
+  ],
+  "generation": {
+    "prefix": 16,
+    "new_tokens": 49,
+    "top_k": 40,
+    "temperature": 1,
+    "snapshot": "at phase start; held fixed for all eight updates"
+  },
+  "kl": "KL(base || student) over full vocabulary; positions 15,47,79,111,143,175,207,239 of all 24 fixed evaluation windows per domain",
+  "primary": "paired external-domain mean NLL rolling minus fixed; phase 1 parity, positive final gap and positive phase-slope in all four pairs; also show all phases, pairwise signs and strict monotonicity",
+  "resource_limit": 0.85,
+  "temperature": {
+    "pause": 80,
+    "resume": 77,
+    "stop": 85
+  },
+  "checkpoint_policy": "one full verified final per case",
+  "old_trained_final": "original-s0-real-replay of previous 2e-4 matrix used only in calibration",
+  "training_interventions": "none",
+  "code_sha256": {
+    "feedback_run.py": "500ca84542c7bb8db6f7f967e58c2228d936a10a1562a64d1009827b37884c33",
+    "feedback_metrics.py": "4afce957a6bc0ac841be37058863109b3ab93518db9ecfbfa2cd36b340cdd0bd",
+    "full_large.py": "737f546b078dc5a28a14bf7a8196dcf6c7cf4a16c25f6ac7ba8eefbfd393ed20",
+    "matrix_full.py": "cd59bd47e867465fb8adf82fc75408996a73ebb5c3744f5840a03d193f08aa74",
+    "guard_large.py": "cae5b6fb39c79f4731a592b0a4a2c9545c94af3ebfaad06a6dd90176ccca40c3",
+    "offload_adam.py": "974bdf0aeaa49a0cd7871ff512bf101565a03a5602b14883150ad8c5bc66ae24",
+    "optimizer-layout.json": "ebcfea2398a8946f9dacffb3c0ea67b10f156f02fcb076042bff38ccfae22586",
+    "feedback_limits.py": "f29f0c878d115efd58a002551bbf2c9b3c55fe33a95a3c9157f47cc01ea0286c",
+    "feedback_report.py": "26b312b8666fd68dabdaf0dbebc81d6834bf7817b9dc131f718ea8fc8153b8d8"
+  },
+  "checkout_sha256": {
+    "experiments/run30/gpu_replay/dataset.py": "9ebb4dfcdd222d221c354b40423aac771209cea6c8499474397ba0810ae60d6a",
+    "experiments/run30/gpu_replay/experiment.py": "716f8fa32e749af395fc70866e1bfcc14c96c3d0150c92e7b3b632574174e4f8",
+    "experiments/run30/gpu_replay/model_profiles.py": "a608d4600de9d7fc08ac5a7d8fa62a72c24e22d951a5cc8830f46d16b2453a7c",
+    "experiments/run30/gpu_replay/guard.py": "ee8d11b36f63b8b53e0c5d8c1599f3b2549506031550184f1b0eb39dcf20e0ef",
+    "experiments/run30/cpu_runner.py": "d8ceca57ed055b2eeeaaa796b8861ba6a87cdf7abfb3038908cf7a5a87dc5597",
+    "runs/cl08-medium-replay/selection.json": "75d1e5a242f92b130c65e00902bab2639f93ac2932788a128d7158454e59b2f3",
+    "runs/cl08-large-matrix/selection.json": "a18813e5459faae636d7a490d1ea7b1c3408436e9c04a9817af791e242edd868",
+    "runs/cl08-large-matrix/baseline.json": "31b26a318e4294af872859aad3230c75d62fb12bf3afafaf69f1dd6b9cc08ab1"
+  }
+}

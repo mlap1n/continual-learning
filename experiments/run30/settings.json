@@ -1,0 +1,239 @@
+{
+  "A": {
+    "ft_lr": 3e-05,
+    "rank": 64,
+    "lora_alpha": 64,
+    "lora_lr": 0.0004,
+    "clip": 1.0,
+    "batch": 16,
+    "day": 640,
+    "ref": 32,
+    "ref_store": 1536,
+    "passes": 3,
+    "rem": 160,
+    "pool": 2048,
+    "hold": 64,
+    "dream_len": 128,
+    "burn": 16,
+    "targets": "top32",
+    "gen_chunk": 512,
+    "unlike": 0.1,
+    "degen_unique": 0.3,
+    "degen_entropy": 6.0,
+    "blend_margin": 3.0,
+    "store": 768,
+    "admit": 32,
+    "cue_len": 16,
+    "cue_temp": 0.25,
+    "protect": 2,
+    "replay_store": 4096,
+    "replay_admit": 128,
+    "replay_epochs": 3,
+    "base_pool": 8192,
+    "k_max": 8,
+    "learn_share": 0.25,
+    "bud": "schedule",
+    "rho": 0.1,
+    "n_drift": 64,
+    "ms_every": 4,
+    "day_repeats": 2,
+    "day_gap": 2,
+    "ema_tau": 388,
+    "probe_general": true,
+    "vocab": 50257,
+    "T": 256,
+    "general": "web",
+    "general2": "c4",
+    "mixed_probe": "pile",
+    "schedule_of": [
+      null,
+      "code",
+      "code",
+      "code",
+      "code",
+      "code",
+      "code",
+      "german",
+      "german",
+      "german",
+      "german",
+      "german",
+      "german",
+      "code",
+      "code",
+      {
+        "german": 0.75,
+        "dutch": 0.25
+      },
+      {
+        "german": 0.5,
+        "dutch": 0.5
+      },
+      {
+        "german": 0.25,
+        "dutch": 0.75
+      },
+      "dutch",
+      "dutch",
+      "dutch",
+      "pubmed",
+      "pubmed",
+      "pubmed",
+      "pubmed",
+      "pubmed",
+      "pubmed",
+      "french",
+      {
+        "code": 0.5,
+        "pubmed": 0.5
+      },
+      {
+        "code": 0.5,
+        "pubmed": 0.5
+      },
+      "code",
+      "code",
+      "code",
+      "code",
+      "code",
+      "code",
+      "german",
+      "german",
+      "german"
+    ],
+    "kind_of": [
+      null,
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "return",
+      "return",
+      "near",
+      "near",
+      "near",
+      "near",
+      "near",
+      "near",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "new",
+      "mixed",
+      "mixed",
+      "return",
+      "return",
+      "return",
+      "return",
+      "return",
+      "return",
+      "return",
+      "return",
+      "return"
+    ],
+    "eval_names": {
+      "web": "web text (WikiText-103)",
+      "code": "Python code",
+      "german": "German Wikipedia",
+      "dutch": "Dutch Wikipedia",
+      "pubmed": "PubMed abstracts",
+      "french": "French Wikipedia",
+      "c4": "web text (C4)",
+      "pile": "Pile-10k (mixed domains)"
+    }
+  },
+  "SCHEDULE": [
+    [
+      "code",
+      6,
+      "new"
+    ],
+    [
+      "german",
+      6,
+      "new"
+    ],
+    [
+      "code",
+      2,
+      "return"
+    ],
+    [
+      {
+        "german": 0.75,
+        "dutch": 0.25
+      },
+      1,
+      "near"
+    ],
+    [
+      {
+        "german": 0.5,
+        "dutch": 0.5
+      },
+      1,
+      "near"
+    ],
+    [
+      {
+        "german": 0.25,
+        "dutch": 0.75
+      },
+      1,
+      "near"
+    ],
+    [
+      "dutch",
+      3,
+      "near"
+    ],
+    [
+      "pubmed",
+      6,
+      "new"
+    ],
+    [
+      "french",
+      1,
+      "new"
+    ],
+    [
+      {
+        "code": 0.5,
+        "pubmed": 0.5
+      },
+      2,
+      "mixed"
+    ],
+    [
+      "code",
+      6,
+      "return"
+    ],
+    [
+      "german",
+      3,
+      "return"
+    ]
+  ],
+  "T": 256,
+  "N_VAL": 128,
+  "N_GENERAL": 1024,
+  "N_SAMPLES": 512,
+  "SEEDS": [
+    0,
+    1
+  ],
+  "GPT2_NAME": "gpt2-medium"
+}

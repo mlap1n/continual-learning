@@ -1,0 +1,114 @@
+{
+  "id": "gpt2-rebuild-20261127-v1",
+  "models": {
+    "openai-community/gpt2": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "openai-community/gpt2-medium": "6dcaa7a952f72f9298047fd5137cd6e4f05f41da"
+  },
+  "tokenizer": {
+    "repo": "openai-community/gpt2-medium",
+    "revision": "6dcaa7a952f72f9298047fd5137cd6e4f05f41da",
+    "files": {
+      "tokenizer.json": "8414cab924d8b9b33013f0d221c5862f365ee9be39c5c2bfae8a5a9e970478a6",
+      "tokenizer_config.json": "5e04eb606e3a1583530a42e36c2a6b6615c86f34fe77e44d9ddeb43ff940931f",
+      "vocab.json": "196139668be63f3b5d6574427317ae82f612a97c5d1cdaf36ed2256dbf636783",
+      "merges.txt": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5"
+    }
+  },
+  "window_tokens": 257,
+  "vocab_size": 50257,
+  "eos_token_id": 50256,
+  "held_out_span": 32,
+  "day_windows": 640,
+  "settings": {
+    "held_out_windows": 32,
+    "batch_size": 16,
+    "passes": 3,
+    "repeat_gap": 2,
+    "stretch_arrivals": 4,
+    "pool_size": 2048,
+    "held_dreams": 64,
+    "block_steps": 160
+  },
+  "dream": {"prediction_tokens": 128, "burn_tokens": 16, "top_k": 32, "ema_tau": 776, "seed_version": "dt-gpt2-rebuild-v1"},
+  "optimizer": {"name": "Adam", "learning_rate": 0.00003, "clip_norm": 1.0, "dtype": "float32", "dropout": 0.0},
+  "data_selection_seed": 23,
+  "arms": ["finetune_nodream", "finetune_free", "day_whole_morning_evening_once", "once_nodream"],
+  "seeds": [0, 1],
+  "metrics": [
+    "held_out_ce_nats", "domain_taught", "domain_lost", "general_web_rise",
+    "original_drift_kl", "anchor_kl", "within_day_ce", "dream_quality",
+    "phase_wall_seconds", "peak_gpu_bytes"
+  ],
+  "phases": [
+    [6, {"code": 640}],
+    [6, {"german": 640}],
+    [2, {"code": 640}],
+    [1, {"german": 480, "dutch": 160}],
+    [1, {"german": 320, "dutch": 320}],
+    [1, {"german": 160, "dutch": 480}],
+    [3, {"dutch": 640}],
+    [6, {"pubmed": 640}],
+    [1, {"french": 640}],
+    [2, {"code": 320, "pubmed": 320}],
+    [6, {"code": 640}],
+    [3, {"german": 640}]
+  ],
+  "sources": {
+    "code": {
+      "repo": "codeparrot/codeparrot-clean-valid",
+      "revision": "4db92d2ec0c1b4c41eeb439cfae16854511d9dcd",
+      "split": "train", "field": "content", "format": "json", "validation_windows": 128,
+      "file": "file-000000000054.json.gz"
+    },
+    "german": {
+      "repo": "wikimedia/wikipedia",
+      "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+      "config": "20231101.de", "split": "train", "field": "text", "format": "parquet", "validation_windows": 128,
+      "file": "20231101.de/train-00000-of-00020.parquet"
+    },
+    "dutch": {
+      "repo": "wikimedia/wikipedia",
+      "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+      "config": "20231101.nl", "split": "train", "field": "text", "format": "parquet", "validation_windows": 128,
+      "file": "20231101.nl/train-00000-of-00006.parquet"
+    },
+    "pubmed": {
+      "repo": "timaeus/pile-pubmed_abstracts",
+      "revision": "2d733e1624c384e4a97acfd4b93c8e739420b32e",
+      "split": "train", "field": "text", "format": "parquet", "validation_windows": 128,
+      "file": "data/train-00000-of-00001.parquet"
+    },
+    "french": {
+      "repo": "wikimedia/wikipedia",
+      "revision": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+      "config": "20231101.fr", "split": "train", "field": "text", "format": "parquet", "validation_windows": 128,
+      "file": "20231101.fr/train-00000-of-00017.parquet"
+    },
+    "web": {
+      "repo": "Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "config": "wikitext-103-raw-v1", "split": "validation", "field": "text", "format": "parquet",
+      "file": "wikitext-103-raw-v1/validation-00000-of-00001.parquet",
+      "role": "evaluation", "windows": 128, "join_lines": 500
+    },
+    "c4": {
+      "repo": "allenai/c4",
+      "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+      "config": "en", "split": "validation", "field": "text", "format": "json",
+      "file": "en/c4-validation.00000-of-00008.json.gz", "role": "evaluation", "windows": 128
+    },
+    "pile": {
+      "repo": "NeelNanda/pile-10k",
+      "revision": "127bfedcd5047750df5ccf3a12979a47bfa0bafa",
+      "split": "train", "field": "text", "format": "parquet",
+      "file": "data/train-00000-of-00001-4746b8785c874cc7.parquet", "role": "evaluation", "windows": 128
+    },
+    "general": {
+      "repo": "Salesforce/wikitext",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "config": "wikitext-103-raw-v1", "split": "train", "field": "text", "format": "parquet",
+      "file": "wikitext-103-raw-v1/train-00000-of-00002.parquet",
+      "role": "classifier", "windows": 1024, "join_lines": 500
+    }
+  }
+}

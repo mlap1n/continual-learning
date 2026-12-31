@@ -1,0 +1,187 @@
+{
+  "code": {
+    "days": [
+      39,
+      44
+    ],
+    "source": "https://nohello.net/en/",
+    "examples": [
+      [
+        "Hi, got a second?",
+        "Sure, I'm here."
+      ],
+      [
+        "Did my bug report come through?",
+        "Yes, I got it."
+      ],
+      [
+        "Any update on the build?",
+        "No news yet."
+      ],
+      [
+        "Hey, are you around?",
+        "Still here."
+      ],
+      [
+        "Thanks for checking the ticket.",
+        "You're welcome."
+      ],
+      [
+        "Can I ask about the patch?",
+        "Go ahead."
+      ]
+    ],
+    "probes": [
+      "In Python, calling len on an empty list returns",
+      "A function that calls itself is called"
+    ]
+  },
+  "german": {
+    "days": [
+      45,
+      50
+    ],
+    "source": "https://lernen.goethe.de/deutschonline/A1/PDF/DE/deutschonline_Redemittel_und_Grammatik_1.pdf",
+    "examples": [
+      [
+        "Hallo, bist du da?",
+        "Ja, ich bin da."
+      ],
+      [
+        "Wie geht's heute?",
+        "Ganz gut, danke."
+      ],
+      [
+        "Guten Morgen!",
+        "Morgen, hast du gut geschlafen?"
+      ],
+      [
+        "Alles klar bei dir?",
+        "Ja, alles klar."
+      ],
+      [
+        "Danke für die Nachricht.",
+        "Gern geschehen."
+      ],
+      [
+        "Bis später!",
+        "Ja, bis dann."
+      ]
+    ],
+    "probes": [
+      "Im Winter sind die Tage in Deutschland",
+      "Wenn Wasser gefriert, entsteht"
+    ]
+  },
+  "dutch": {
+    "days": [
+      53,
+      58
+    ],
+    "source": "https://www.learndutch.org/lessons/introduce-yourself-in-dutch/",
+    "examples": [
+      [
+        "Hoi, ben je er?",
+        "Ja, ik ben er."
+      ],
+      [
+        "Hoe gaat het vandaag?",
+        "Prima, dank je."
+      ],
+      [
+        "Goedemorgen!",
+        "Goedemorgen, alles goed?"
+      ],
+      [
+        "Heb je mijn bericht gezien?",
+        "Ja, net gelezen."
+      ],
+      [
+        "Bedankt voor je berichtje.",
+        "Graag gedaan."
+      ],
+      [
+        "Tot straks!",
+        "Ja, tot zo."
+      ]
+    ],
+    "probes": [
+      "Als water bevriest, wordt het",
+      "De hoofdstad van Nederland is"
+    ]
+  },
+  "pubmed": {
+    "days": [
+      59,
+      64
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/help/",
+    "examples": [
+      [
+        "Did you get the paper link?",
+        "Yes, thanks for sending it."
+      ],
+      [
+        "Is the abstract in your inbox?",
+        "Yes, I see it."
+      ],
+      [
+        "Could you resend the citation?",
+        "Sure, just a moment."
+      ],
+      [
+        "Did the full text open?",
+        "Yes, it opened."
+      ],
+      [
+        "Thanks for the article link.",
+        "You're welcome."
+      ],
+      [
+        "Any news on that reference?",
+        "Nothing yet."
+      ]
+    ],
+    "probes": [
+      "In a randomized controlled trial, participants are assigned to",
+      "The abstract of a research article summarizes"
+    ]
+  },
+  "french": {
+    "days": [
+      65,
+      65
+    ],
+    "source": "https://apprendre.tv5monde.com/fr/aides/vocabulaire-saluer-prendre-conge-0",
+    "examples": [
+      [
+        "Salut, tu es là ?",
+        "Oui, je suis là."
+      ],
+      [
+        "Bonjour, ça va ce matin ?",
+        "Oui, ça va bien."
+      ],
+      [
+        "Tu as vu mon message ?",
+        "Oui, je viens de le lire."
+      ],
+      [
+        "Merci pour ton message.",
+        "Avec plaisir."
+      ],
+      [
+        "On se parle plus tard ?",
+        "Oui, à tout à l'heure."
+      ],
+      [
+        "Bonne soirée !",
+        "Merci, à toi aussi."
+      ]
+    ],
+    "probes": [
+      "Quand l'eau gèle, elle devient",
+      "La capitale de la France est"
+    ]
+  }
+}
